@@ -8,9 +8,9 @@ describe("Settings Tabs", () => {
   const userTabs = ["Users", "Groups", "Query Snippets", "Account"];
   const adminTabs = ["Data Sources", "Alert Destinations", "General"];
 
-  const expectSettingsTabsToBe = expectedTabs =>
-    cy.getByTestId("SettingsScreenItem").then($list => {
-      const listedPages = $list.toArray().map(el => el.text);
+  const expectSettingsTabsToBe = (expectedTabs) =>
+    cy.getByTestId("SettingsScreenItem").then(($list) => {
+      const listedPages = $list.toArray().map((el) => el.text);
       expect(listedPages).to.have.members(expectedTabs);
     });
 
@@ -26,9 +26,7 @@ describe("Settings Tabs", () => {
     });
 
     it("settings link should lead to Data Sources settings", () => {
-      cy.getByTestId("SettingsLink")
-        .should("exist")
-        .click();
+      cy.getByTestId("SettingsLink").should("exist").click();
       cy.url().should("include", "data_sources");
     });
 
@@ -46,9 +44,7 @@ describe("Settings Tabs", () => {
     });
 
     it("settings link should lead to Users settings", () => {
-      cy.getByTestId("SettingsLink")
-        .should("exist")
-        .click();
+      cy.getByTestId("SettingsLink").should("exist").click();
       cy.url().should("include", "users");
     });
 
