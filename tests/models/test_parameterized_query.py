@@ -309,8 +309,8 @@ class TestParameterizedQuery(TestCase):
                 self.assertTrue(query.is_safe)
                 self.assertEqual({"value"}, query.missing_params)
                 with self.assertRaises(InvalidParameterError):
-                    query.apply({"value": "1 UNION SELECT 2"})
-                query.apply({"value": 42})
+                    query.apply({"value": "1 UNION SELECT 2"}, None)
+                query.apply({"value": 42}, None)
                 self.assertEqual("SELECT 42", query.text)
                 self.assertEqual(set(), query.missing_params)
 
@@ -322,7 +322,7 @@ class TestParameterizedQuery(TestCase):
                     [{"name": "period", "type": parameter_type}],
                 )
                 self.assertTrue(query.is_safe)
-                query.apply({"period": {"start": "2026-01-01", "end": "2026-01-31"}})
+                query.apply({"period": {"start": "2026-01-01", "end": "2026-01-31"}}, None)
                 self.assertEqual("SELECT '2026-01-01', '2026-01-31'", query.text)
                 self.assertEqual(set(), query.missing_params)
 
