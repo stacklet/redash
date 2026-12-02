@@ -1,7 +1,7 @@
 # [Stacklet] This file should be kept as closely in sync with `deploy/internal-redash/Dockerfile` in
 # `redash-infra` as possible.
 
-FROM node:24-bookworm AS frontend-builder
+FROM node:24.23.0-bookworm AS frontend-builder
 
 RUN npm install --global pnpm@10.30.3
 
@@ -49,7 +49,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/frontend/.cache/pnpm,uid=1001,gid=1
   fi
 EOF
 
-FROM python:3.13-slim-bookworm
+FROM python:3.13.18-slim-bookworm
 
 EXPOSE 5000
 

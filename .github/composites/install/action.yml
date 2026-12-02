@@ -7,8 +7,8 @@ inputs:
   aws-region:
     description: AWS Region
     default: us-east-1
-  install-yarn-deps:
-    description: Whether to install yarn dependencies
+  install-node-deps:
+    description: Whether to install Node dependencies
     default: 'true'
 
 runs:
@@ -24,25 +24,24 @@ runs:
         version: ${{ env.JUST_TOOL_VERSION }}
 
     - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
-      if: inputs.install-yarn-deps == 'true'
+      if: inputs.install-node-deps == 'true'
       with:
         node-version: ${{ env.NODEJS_TOOL_VERSION }}
-        cache: 'yarn'
 
     - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
-      if: inputs.install-yarn-deps == 'true'
+      if: inputs.install-node-deps == 'true'
       with:
         role-to-assume: ${{ inputs.aws-role }}
         aws-region: ${{ inputs.aws-region }}
 
     - name: Login to AWS CodeArtifact
-      if: inputs.install-yarn-deps == 'true'
+      if: inputs.install-node-deps == 'true'
       shell: bash
       run: just pkg-login
 
     - name: Install Dependencies
-      if: inputs.install-yarn-deps == 'true'
+      if: inputs.install-node-deps == 'true'
       shell: bash
       run: |
-        npm install --verbose --global --force yarn@${YARN_TOOL_VERSION}
-        yarn cache clean && yarn --frozen-lockfile --network-concurrency 1
+        npm install --global pnpm@${PNPM_TOOL_VERSION}
+        pnpm install --frozen-lockfile --network-concurrency 1

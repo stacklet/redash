@@ -1,6 +1,11 @@
 packages:
   - "viz-lib"
 
+minimumReleaseAge: 10080 # refuse releases published in the last 7 days, to reduce the risk of installing compromised packages
+minimumReleaseAgeExclude:
+  - "@stacklet/*"
+blockExoticSubdeps: true # only direct dependencies may come from exotic sources (git repos, tarball URLs etc)
+
 onlyBuiltDependencies:
   - "sql-formatter"
   - "core-js"
