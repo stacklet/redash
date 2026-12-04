@@ -20,6 +20,7 @@ class TestBigQueryQueryRunner(unittest.TestCase):
         query = "SELECT a FROM tbl"
         expect = (
             "/* user_id: 42, query_id: adhoc, "
+            "Job ID: 12345678-1234-1234-1234-123456789abc, "
             "Query Hash: 0123456789abcdef0123456789abcdef, "
             "Scheduled: False */ SELECT a FROM tbl"
         )

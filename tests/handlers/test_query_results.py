@@ -2,7 +2,7 @@ from mock import patch
 
 from redash import rq_redis_connection
 from redash.handlers.query_results import content_disposition_filenames, error_messages, run_query
-from redash.models import DataSourceGroup, db
+from redash.models import DataSourceGroup, User, db
 from redash.tasks import Job
 from tests import BaseTestCase
 
@@ -237,13 +237,17 @@ class TestQueryResultAPI(BaseTestCase):
         email = "*/ SELECT 999; --@example.org"
         rv = self.make_request("post", "/api/users/{}".format(user.id), data={"email": email})
         self.assertEqual(rv.status_code, 200)
+        user = db.session.get(User, user.id)
 
         rv = self.make_request(
-            "post", "/api/query_results", data={"data_source_id": ds.id, "query": "SELECT 999", "max_age": 0}
+            "post",
+            "/api/query_results",
+            user=user,
+            data={"data_source_id": ds.id, "query": "SELECT 999", "max_age": 0},
         )
         self.assertEqual(rv.status_code, 403)
 
-        rv = self.make_request("post", "/api/queries/{}/results".format(query.id), data={"max_age": 0})
+        rv = self.make_request("post", "/api/queries/{}/results".format(query.id), user=user, data={"max_age": 0})
         self.assertEqual(rv.status_code, 200)
         metadata = Job.fetch(rv.json["job"]["id"], connection=rq_redis_connection).args[2]
         self.assertEqual(metadata["user_id"], user.id)
