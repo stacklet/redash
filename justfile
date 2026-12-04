@@ -10,10 +10,10 @@ _:
 install: backend-install frontend-install
 
 backend-install:
-	poetry install --with dev
+	uv sync --group dev
 
 frontend-install:
-	yarn install --frozen-lockfile
+	pnpm install --frozen-lockfile
 
 # Run backend tests locally using CI configuration
 backend-test *flags="tests/":
@@ -58,10 +58,10 @@ cleanup-backend-test:
 # Run frontend unit tests
 frontend-test:
 	@echo "Running frontend unit tests..."
-	yarn test
+	pnpm run test
 	@echo ""
 	@echo "Running viz-lib tests..."
-	cd viz-lib && yarn test
+	pnpm --filter @redash/viz test
 	@echo ""
 	@echo "✓ All frontend tests passed!"
 
@@ -82,7 +82,7 @@ e2e-test: cleanup-e2e-test
 	export NPMRC
 
 	echo "Building Cypress environment..."
-	yarn cypress build
+	pnpm run cypress build
 
 	echo "Starting database services..."
 	docker compose up -d postgres redis
@@ -95,13 +95,13 @@ e2e-test: cleanup-e2e-test
 	docker compose exec postgres psql -U postgres -d postgres -c "ALTER DATABASE postgres SET search_path TO redash,public"
 
 	echo "Starting Redash server..."
-	yarn cypress start -- --skip-db-seed
+	pnpm run cypress start -- --skip-db-seed
 
 	echo "Seeding database..."
-	docker compose run --rm cypress yarn cypress db-seed
+	docker compose run --rm cypress pnpm run cypress db-seed
 
 	echo "Running Cypress tests..."
-	yarn cypress run-ci
+	pnpm run cypress run-ci
 
 	echo "Cleaning up..."
 	docker compose down -v
@@ -118,36 +118,12 @@ cleanup-e2e-test:
 	echo "Cleaning up..."
 	docker compose down -v
 
+# Writes the CodeArtifact registry and token to ~/.npmrc, which pnpm reads and the
+# Docker builds take as the npmrc secret
 pkg-login:
-	#!/usr/bin/env bash
-	set -euo pipefail
-
-	# yarn auth will fail with private repos unless we will always send
-	# auth information for private repo
-	if [ -e "${HOME}/.npmrc" ]; then
-		# delete any existing option for always-auth (cleaner)
-		echo "Delete exisiting always-auth option/value in ~/.npmrc";
-		npm config delete always-auth || true;
-		# npm config set always-auth true won't work anymore as it's not a supported
-		# options, so prepend always-auth = true to the top of the file
-		if [ "$(uname)" = "Darwin" ]; then
-			echo "Add always-auth = true to ~/.npmrc (on macOS)";
-		  printf "1i\nalways-auth = true\n.\nw\n" | /bin/ed -s "${HOME}/.npmrc"
-		else
-			echo "Add always-auth = true to ~/.npmrc (on GNU/Linux)";
-		   sed -i "1ialways-auth = true" "${HOME}/.npmrc";
-		fi
-	else
-		# if no .npmrc then just make one with always-auth in it
-		echo "Add always-auth = true to ~/.npmrc";
-		echo "always-auth = true" > "${HOME}/.npmrc";
-	fi
-
-	# add npm repository
 	aws codeartifact login \
 		--tool npm \
 		--domain {{pkg_domain}} \
 		--domain-owner {{pkg_owner}} \
 		--repository {{pkg_repo}} \
-		--region {{pkg_region}} \
-	;
+		--region {{pkg_region}}

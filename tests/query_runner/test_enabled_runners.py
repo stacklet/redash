@@ -1,5 +1,6 @@
 import importlib
 import importlib.util
+import platform
 from unittest import TestCase, skipUnless
 
 from redash import settings
@@ -12,9 +13,10 @@ ALL_DS_INSTALLED = importlib.util.find_spec("pyathena") is not None
 
 # Default runners not expected to register in the CI image.
 KNOWN_DISABLED = {
-    "redash.query_runner.db2",  # ibm_db is not a dependency
     "redash.query_runner.snowflake",  # pins pyopenssl<26, blocking its CVE fix
 }
+if platform.machine() not in ("x86_64", "AMD64"):
+    KNOWN_DISABLED.add("redash.query_runner.db2")  # ibm-db is only a dependency on x86_64
 
 
 @skipUnless(ALL_DS_INSTALLED, "all_ds dependency group not installed")

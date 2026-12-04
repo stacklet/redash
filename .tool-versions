@@ -1,5 +1,5 @@
-just 1.40.0
-nodejs 18.20.8
-poetry 2.3.0
-python 3.10.11
-yarn 1.22.22
+just 1.50.0
+nodejs 24.23.0
+pnpm 10.30.3
+python 3.13.18
+uv 0.11.6

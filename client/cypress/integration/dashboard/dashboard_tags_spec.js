@@ -1,7 +1,7 @@
 import { expectTagsToContain, typeInTagsSelectAndSave } from "../../support/tags";
 
 describe("Dashboard Tags", () => {
-  beforeEach(function() {
+  beforeEach(function () {
     cy.login();
     cy.createDashboard("Foo Bar").then(({ id }) => cy.visit(`/dashboards/${id}`));
   });

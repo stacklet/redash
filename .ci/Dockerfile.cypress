@@ -1,12 +1,12 @@
-FROM cypress/browsers:node18.12.0-chrome106-ff106
+FROM cypress/browsers:node-24.22.1-chrome-156.0.8078.73-1-ff-159.0-edge-156.0.4314.50-1
 
 ENV APP /usr/src/app
 WORKDIR $APP
 
-COPY package.json yarn.lock .yarnrc $APP/
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc $APP/
 COPY viz-lib $APP/viz-lib
 RUN --mount=type=secret,id=npmrc,target=/root/.npmrc,mode=0644 \
-    npm install yarn@1.22.22 -g && yarn --frozen-lockfile --network-concurrency 1 > /dev/null
+    npm install -g pnpm@10.30.3 && pnpm install --frozen-lockfile --network-concurrency 1 > /dev/null
 
 COPY . $APP
 

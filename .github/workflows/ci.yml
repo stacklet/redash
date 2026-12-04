@@ -21,7 +21,7 @@ jobs:
       - name: Install Dependencies
         uses: ./.github/composites/install
         with:
-          install-yarn-deps: 'false'
+          install-node-deps: 'false'
       - name: Run Backend Tests
         run: just backend-test
 
