@@ -3,9 +3,11 @@ on:
   push:
     branches:
       - stacklet/integration
+      - release/20*
   pull_request:
     branches:
       - stacklet/integration
+      - release/20*
 permissions:
   contents: read
 jobs:
